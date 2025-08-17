@@ -1,0 +1,232 @@
+/* Black, Blue, and White theme for Testing Framework Generator */
+
+body {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+.bg-darker {
+    background-color: #1a1a1a !important;
+}
+
+.project-tree {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.project-tree .folder {
+    color: #2E86AB;
+    cursor: pointer;
+    user-select: none;
+    font-weight: bold;
+}
+
+.project-tree .file {
+    color: #ffffff;
+    cursor: pointer;
+    margin-left: 20px;
+}
+
+.project-tree .file:hover {
+    color: #2E86AB;
+    text-decoration: underline;
+}
+
+.project-tree .folder::before {
+    content: "📁 ";
+}
+
+.project-tree .file::before {
+    content: "📄 ";
+}
+
+.form-select, .form-control {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #2E86AB !important;
+}
+
+.form-select:focus,
+.form-control:focus {
+    border-color: #2E86AB;
+    box-shadow: 0 0 0 0.25rem rgba(46, 134, 171, 0.25);
+    background-color: #000000 !important;
+    color: #ffffff !important;
+}
+
+.card {
+    background-color: #000000 !important;
+    border: 1px solid #2E86AB !important;
+    border-radius: 8px;
+}
+
+.card-header {
+    background-color: #2E86AB !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #2E86AB !important;
+}
+
+.btn-primary {
+    background-color: #2E86AB !important;
+    border-color: #2E86AB !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:hover {
+    background-color: #1a5a7a !important;
+    border-color: #1a5a7a !important;
+}
+
+.btn-success {
+    background-color: #2E86AB !important;
+    border-color: #2E86AB !important;
+    color: #ffffff !important;
+}
+
+.btn-success:hover {
+    background-color: #1a5a7a !important;
+    border-color: #1a5a7a !important;
+}
+
+.btn-secondary {
+    background-color: #333333 !important;
+    border-color: #333333 !important;
+    color: #ffffff !important;
+}
+
+.btn {
+    border-radius: 6px;
+}
+
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+    color: #2E86AB !important;
+}
+
+/* Framework checkboxes styling */
+.framework-option {
+    margin-bottom: 8px;
+}
+
+.framework-option .form-check-input:checked {
+    background-color: #2E86AB !important;
+    border-color: #2E86AB !important;
+}
+
+.form-check-input:focus {
+    border-color: #2E86AB !important;
+    box-shadow: 0 0 0 0.25rem rgba(46, 134, 171, 0.25);
+}
+
+.form-check-label {
+    color: #ffffff !important;
+}
+
+/* File editor styling */
+#fileContent {
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    resize: vertical;
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border-color: #2E86AB !important;
+}
+
+/* Project summary styling */
+.summary-item {
+    margin-bottom: 10px;
+    padding: 8px;
+    background-color: rgba(46, 134, 171, 0.1);
+    border-radius: 4px;
+    border-left: 3px solid #2E86AB;
+}
+
+.summary-label {
+    font-weight: bold;
+    color: #2E86AB;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.summary-item div:last-child {
+    color: #ffffff !important;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+/* Tree structure indentation */
+.tree-level-1 { margin-left: 20px; }
+.tree-level-2 { margin-left: 40px; }
+.tree-level-3 { margin-left: 60px; }
+.tree-level-4 { margin-left: 80px; }
+
+/* Loading animation */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.loading-pulse {
+    animation: pulse 1.5s infinite;
+}
+
+/* Alert styling */
+.alert-danger {
+    background-color: rgba(46, 134, 171, 0.1) !important;
+    border-color: #2E86AB !important;
+    color: #ffffff !important;
+}
+
+.alert-success {
+    background-color: rgba(46, 134, 171, 0.2) !important;
+    border-color: #2E86AB !important;
+    color: #ffffff !important;
+}
+
+/* Container styling */
+.container-fluid .row .col-md-4 {
+    background-color: #1a1a1a !important;
+    border-right: 2px solid #2E86AB;
+}
+
+/* Form labels */
+.form-label {
+    color: #ffffff !important;
+    font-weight: bold;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #ffffff !important;
+}
+
+/* Text colors */
+.text-light {
+    color: #ffffff !important;
+}
+
+.text-info {
+    color: #2E86AB !important;
+}
+
+.text-muted {
+    color: #cccccc !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 0;
+    }
+    
+    .col-md-4, .col-md-8 {
+        padding: 15px;
+    }
+    
+    .project-tree {
+        font-size: 12px;
+    }
+}

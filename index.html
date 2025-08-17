@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Autoframegen — RAG & Framework Generator</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #2E86AB, #000000);
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --text-color: #fff;
+      --user-bg: #2E86AB;
+      --bot-bg: rgba(255,255,255,0.15);
+      --accent: #2E86AB;
+    }
+    .light-theme {
+      --bg-gradient: linear-gradient(135deg, #ffffff, #dce9f2);
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --text-color: #111;
+      --user-bg: #ff6347;
+      --bot-bg: rgba(0,0,0,0.05);
+      --accent: #ff6347;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg-gradient);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      height: 100vh; margin: 0;
+      display: flex; justify-content: center; align-items: center;
+      color: var(--text-color);
+      transition: background 0.4s ease;
+    }
+    .wrap {
+      width: 95%; max-width: 1000px; height: 90vh;
+      background: var(--glass-bg); backdrop-filter: blur(16px);
+      border-radius: 16px; box-shadow: 0 12px 48px rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; background: var(--accent); color: #fff; font-weight: 700;
+    }
+    .header .small { font-weight: 500; opacity: 0.85; font-size: 12px; }
+    .toggle {
+      border: none; background: #fff; color: var(--accent); padding: 8px 12px;
+      border-radius: 10px; cursor: pointer; font-weight: 700;
+    }
+    .body { flex: 1; display: grid; grid-template-rows: 1fr auto; gap: 0; }
+    .chat {
+      padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      max-width: 78%; padding: 10px 14px; border-radius: 12px; font-size: 14px; white-space: pre-wrap; word-break: break-word;
+    }
+    .user { align-self: flex-end; background: var(--user-bg); color: #fff; }
+    .bot { align-self: flex-start; background: var(--bot-bg); color: var(--text-color); }
+    .panel {
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding: 12px 16px; display: grid; grid-template-columns: 1fr auto auto; gap: 10px;
+      background: rgba(0,0,0,0.2);
+    }
+    input[type="text"] {
+      padding: 10px; border-radius: 10px; border: none; outline: none; font-size: 14px;
+      background: rgba(255,255,255,0.9);
+    }
+    .file-label {
+      background: var(--bot-bg); padding: 10px 12px; border-radius: 10px; cursor: pointer; align-self: center;
+    }
+    input[type="file"] { display: none; }
+    .send {
+      background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 10px; cursor: pointer; font-weight: 700;
+    }
+    .send[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .tree {
+      margin: 8px 16px 0; background: rgba(0,0,0,0.25);
+      border: 1px solid var(--accent); border-radius: 10px;
+      padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 13px; white-space: pre; display: none;
+    }
+    .download {
+      margin: 10px 16px 0; display: none;
+      text-decoration: none; color: #fff; background: #1db954;
+      padding: 10px 14px; border-radius: 10px; font-weight: 700; width: fit-content;
+    }
+    .code-block {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      white-space: pre;
+      overflow-x: auto;
+      display: block;
+      margin-top: 6px;
+    }
+    @media (max-width: 700px) {
+      .panel { grid-template-columns: 1fr auto; }
+      .file-label { display: none; }
+      .msg { max-width: 90%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        Autoframegen — RAG & Generator<br/>
+        <span class="small">Ask questions or request a framework scaffold (e.g., “Generate a Java Selenium framework”)</span>
+      </div>
+      <button class="toggle" onclick="toggleTheme()">Switch Theme</button>
+    </div>
+
+    <div class="body">
+      <div id="chat" class="chat"></div>
+
+      <pre id="tree" class="tree"></pre>
+      <a id="download" class="download" href="#" download>⬇ Download Framework</a>
+
+      <div class="panel">
+        <input id="q" type="text" placeholder="Type your question or framework request..." />
+        <label class="file-label" for="img">📎 Attach image</label>
+        <input id="img" type="file" accept="image/*" />
+        <button id="sendBtn" class="send" onclick="send()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('light-theme');
+    }
+
+    function addMessage(text, who) {
+      const chat = document.getElementById('chat');
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      const parts = splitCodeFences(text);
+      parts.forEach(p => {
+        if (p.type === 'code') {
+          const pre = document.createElement('pre');
+          pre.className = 'code-block';
+          pre.textContent = p.content;
+          div.appendChild(pre);
+        } else {
+          const span = document.createElement('span');
+          span.textContent = p.content;
+          div.appendChild(span);
+        }
+      });
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    // very small parser for ``` code fences
+    function splitCodeFences(text) {
+      const out = [];
+      const fence = /```([\s\S]*?)```/g;
+      let last = 0, m;
+      while ((m = fence.exec(text)) !== null) {
+        if (m.index > last) {
+          out.push({ type: 'text', content: text.slice(last, m.index) });
+        }
+        out.push({ type: 'code', content: m[1].trim() });
+        last = fence.lastIndex;
+      }
+      if (last < text.length) {
+        out.push({ type: 'text', content: text.slice(last) });
+      }
+      return out.length ? out : [{ type: 'text', content: text }];
+    }
+
+    // submit on Enter
+    document.getElementById('q').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    async function send() {
+      const q = document.getElementById('q');
+      const img = document.getElementById('img');
+      const btn = document.getElementById('sendBtn');
+      const text = q.value.trim();
+      const hasImage = img.files && img.files.length > 0;
+      if (!text && !hasImage) return;
+
+      // clear previous preview + download for new requests
+      hidePreviewAndDownload();
+
+      addMessage(text || '[Image uploaded]', 'user');
+      q.value = '';
+
+      const form = new FormData();
+      form.append('question', text);
+      if (hasImage) form.append('image', img.files[0]);
+
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+
+      let data;
+      try {
+        const res = await fetch('/rag/query', { method: 'POST', body: form });
+        const ct = res.headers.get('Content-Type') || '';
+        if (ct.includes('application/zip')) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          showDownload(url);
+          addMessage('Framework zip generated.', 'bot');
+          img.value = '';
+          btn.disabled = false;
+          btn.textContent = 'Send';
+          return;
+        }
+        data = await res.json();
+      } catch (e) {
+        addMessage('Network error: ' + e.message, 'bot');
+        img.value = '';
+        btn.disabled = false;
+        btn.textContent = 'Send';
+        return;
+      }
+
+      if (!data || !data.success) {
+        addMessage('Error: ' + (data && data.error ? data.error : 'Unknown'), 'bot');
+        img.value = '';
+        btn.disabled = false;
+        btn.textContent = 'Send';
+        return;
+      }
+
+      // Normal RAG answer
+      if (typeof data.answer === 'string') {
+        addMessage(data.answer, 'bot');
+      } else {
+        addMessage(JSON.stringify(data.answer, null, 2), 'bot');
+      }
+
+      // Optional project tree
+      if (data.tree) {
+        const tree = document.getElementById('tree');
+        tree.textContent = data.tree;
+        tree.style.display = 'block';
+      }
+
+      // Optional download link
+      if (data.download) {
+        const link = document.getElementById('download');
+        link.href = data.download;
+        link.style.display = 'inline-block';
+      }
+
+      img.value = '';
+      btn.disabled = false;
+      btn.textContent = 'Send';
+    }
+
+    function showDownload(objectUrl) {
+      const link = document.getElementById('download');
+      link.href = objectUrl;
+      link.style.display = 'inline-block';
+    }
+
+    function hidePreviewAndDownload() {
+      const tree = document.getElementById('tree');
+      const link = document.getElementById('download');
+      tree.style.display = 'none';
+      tree.textContent = '';
+      link.style.display = 'none';
+      link.removeAttribute('href');
+    }
+  </script>
+</body>
+</html>
